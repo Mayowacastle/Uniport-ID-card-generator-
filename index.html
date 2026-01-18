@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University of Port Harcourt - ID Card Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <!-- HTML2Canvas for saving as image -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>University of Port Harcourt</h1>
+            <h2>Student ID Card Generator</h2>
+        </header>
+        <div class="main-content">
+            <!-- Input Form -->
+            <div class="form-section">
+                <h3>Student Information</h3>
+                <form id="studentForm">
+                    <div class="form-group">
+                        <label for="studentName">Student Name:</label>
+                        <input type="text" id="studentName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dateOfBirth">Date of Birth:</label>
+                        <input type="date" id="dateOfBirth" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="matricNumber">Matriculation Number:</label>
+                        <input type="text" id="matricNumber" placeholder="U2020/5570001" pattern="U\d{4}/\d{7}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="faculty">Faculty:</label>
+                        <select id="faculty" required>
+                            <option value="">Select Faculty</option>
+                            <option value="Computing">Computing</option>
+                            <option value="Engineering">Engineering</option>
+                            <option value="Sciences">Sciences</option>
+                            <option value="Arts">Arts</option>
+                            <option value="Social Sciences">Social Sciences</option>
+                            <option value="Management Sciences">Management Sciences</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="department">Department:</label>
+                        <select id="department" required>
+                            <option value="">Select Department</option>
+                            <option value="Information Technology">Information Technology</option>
+                            <option value="Cybersecurity">Cybersecurity</option>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Software Engineering">Software Engineering</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="bloodGroup">Blood Group:</label>
+                        <select id="bloodGroup" required>
+                            <option value="">Select Blood Group</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="expirationYear">Card Expiration Year:</label>
+                        <input type="number" id="expirationYear" min="2024" max="2030" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentPhoto">Student Photo:</label>
+                        <input type="file" id="studentPhoto" accept="image/*" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signature">Signature:</label>
+                        <input type="file" id="signature" accept="image/*" required>
+                    </div>
+                    <button type="submit" class="generate-btn">Generate ID Card</button>
+                </form>
+            </div>
+            <!-- ID Card Preview -->
+            <div class="preview-section">
+                <div class="card-controls">
+                    <button type="button" id="showFront" class="control-btn active">Front Side</button>
+                    <button type="button" id="showBack" class="control-btn">Back Side</button>
+                </div>
+                <!-- Front Side -->
+                <div id="frontCard" class="id-card front-card">
+                    <div class="card-header">
+                        <div class="university-logo">UNIPORT</div>
+                        <div class="university-name">
+                            <h3>University of Port Harcourt</h3>
+                            <p>Student Identity Card</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="photo-section">
+                            <div id="studentPhotoPreview" class="photo-placeholder">
+                                <span>Photo</span>
+                            </div>
+                            <div id="qrCode" class="qr-code"></div>
+                        </div>
+                        <div class="info-section">
+                            <div class="info-row">
+                                <span class="label">Name:</span>
+                                <span id="previewName" class="value">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Matric No:</span>
+                                <span id="previewMatric" class="value">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Faculty:</span>
+                                <span id="previewFaculty" class="value">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Department:</span>
+                                <span id="previewDepartment" class="value">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">DOB:</span>
+                                <span id="previewDOB" class="value">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Blood Group:</span>
+                                <span id="previewBlood" class="value">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Expires:</span>
+                                <span id="previewExpiry" class="value">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Back Side -->
+                <!-- Updated back card with university info, loss/theft message, and signature sections -->
+                <div id="backCard" class="id-card back-card" style="display: none;">
+                    <div class="back-content">
+                        <div class="back-header">
+                            <h3>University of Port Harcourt</h3>
+                            <p>Student Identity Card</p>
+                        </div>
+                        <div class="certification-text">
+                            <h4>IMPORTANT NOTICE</h4>
+                            <p>If this card is lost or stolen, please return it to any of the following addresses:</p>
+                            <p class="address-info"><strong>Registry Office</strong><br>Choba, Rivers State, Port Harcourt<br>PMB 5323, Port Harcourt, Nigeria</p>
+                            <p class="reward-text">A reward will be offered for its return in good condition.</p>
+                        </div>
+                        <div class="signature-section">
+                            <div class="signature-box">
+                                <div id="signaturePreview" class="signature-placeholder">
+                                    <span>Signature</span>
+                                </div>
+                                <div class="signature-line">Student Signature</div>
+                            </div>
+                            <div class="authority-signature">
+                                <div class="authority-box"></div>
+                                <div class="authority-line">Registrar Signature & Stamp</div>
+                            </div>
+                        </div>
+                        <div class="back-footer">
+                            <p><strong>University of Port Harcourt</strong></p>
+                            <p>Choba, Rivers State | Port Harcourt, Nigeria</p>
+                            <p style="font-size: 10px; margin-top: 8px;">Valid for Academic Year</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button type="button" id="printCard" class="action-btn print-btn">Print to A4 PDF</button>
+                    <button type="button" id="saveCard" class="action-btn save-btn">Save as Image</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="main.js"></script>
+</body>
+</html>
